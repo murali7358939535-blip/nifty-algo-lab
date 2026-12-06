@@ -9,7 +9,8 @@ Opening Range Momentum blueprint (GRG/RGR). Run it with:
 Then open the web address it prints (usually http://localhost:8501).
 
 Pages:
-    Live          - today's opening-range setup, refreshing every 45s
+    Live          - today's opening-range setup
+    Open interest - NIFTY futures and options open interest (Upstox data)
     Backtest      - replay the blueprint on ~60 days of 5-minute candles
     Paper trading - practice trades with fake money, logged to a CSV
     Learn         - the honest beginner's guide to all of this
@@ -23,6 +24,7 @@ import streamlit as st
 
 import backtest
 import data
+import oi_page
 import paper_trading
 import strategy
 
@@ -33,7 +35,8 @@ st.caption("Your GRG/RGR 5-minute blueprint on real NSE data. Nothing here "
            "places real trades or promises profits.")
 
 page = st.sidebar.radio("Choose a page",
-                        ["Live", "Backtest", "Paper trading", "Learn"])
+                        ["Live", "Open interest", "Backtest", "Paper trading",
+                         "Learn"])
 
 # The blueprint's knobs. Every rule lives in strategy.py; these are the
 # ones worth playing with first.
@@ -60,9 +63,10 @@ if page == "Live":
                "is near-real-time, not tick-by-tick. True real-time needs a "
                "broker feed such as Zerodha Kite Connect (see the README). "
                "Nothing here places trades.")
-    # Browser auto-refresh every 45 seconds.
-    st.markdown('<meta http-equiv="refresh" content="45">',
-                unsafe_allow_html=True)
+    # No browser auto-refresh here: a meta refresh tag stays in the page and
+    # kept reloading the app back to this page. Use "Refresh now" instead.
+    if st.button("Refresh now"):
+        st.rerun()
 
     instrument = st.selectbox("Instrument",
                               ["NIFTY 50 index"] + data.NIFTY50)
@@ -129,6 +133,11 @@ if page == "Live":
         day_bars = day_bars.loc[
             day_bars.index.date == day_bars.index[-1].date()]
         st.dataframe(day_bars.round(2), use_container_width=True)
+
+
+# ---------------------------------------------------------- Open interest ---
+elif page == "Open interest":
+    oi_page.render(st.secrets)
 
 
 # --------------------------------------------------------------- Backtest ---
