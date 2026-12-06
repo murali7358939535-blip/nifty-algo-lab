@@ -156,7 +156,7 @@ elif page == "Backtest":
                               ("Filtered (volume + index)", True, True)]:
             trades = strategy.opening_range_trades(
                 ohlc, index_ohlc=idx, volume_filter=vf, index_filter=xf,
-                reward_risk=rr, cost_per_side=cost)
+                reward_risk=rr, cost_per_side=cost_pct / 100)
             results[label] = (trades, backtest.trade_stats(trades))
 
         cols = st.columns(2)
